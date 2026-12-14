@@ -1,6 +1,26 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
-  <rect width="512" height="512" rx="96" fill="#12432c"/>
-  <rect x="244" y="86" width="20" height="250" rx="10" fill="#ffffff"/>
-  <path d="M264 94 L400 140 L264 186 Z" fill="#c8f25a"/>
-  <path d="M70 360 H190 L222 300 L262 420 L300 330 L322 360 H442" fill="none" stroke="#c8f25a" stroke-width="24" stroke-linecap="round" stroke-linejoin="round"/>
+  <defs>
+    <radialGradient id="ball" cx="34%" cy="28%" r="85%">
+      <stop offset="0" stop-color="#ffffff"/>
+      <stop offset=".6" stop-color="#f3f5f1"/>
+      <stop offset="1" stop-color="#d6dcd3"/>
+    </radialGradient>
+    <radialGradient id="dimple" cx="62%" cy="66%" r="62%">
+      <stop offset="0" stop-color="#ffffff" stop-opacity=".9"/>
+      <stop offset=".55" stop-color="#e7ebe4" stop-opacity=".6"/>
+      <stop offset="1" stop-color="#9aa69c" stop-opacity=".55"/>
+    </radialGradient>
+    <pattern id="dimples" width="48" height="83.14" patternUnits="userSpaceOnUse" x="4" y="2">
+      <circle cx="24" cy="20.8" r="15" fill="url(#dimple)"/>
+      <circle cx="0" cy="62.35" r="15" fill="url(#dimple)"/>
+      <circle cx="48" cy="62.35" r="15" fill="url(#dimple)"/>
+    </pattern>
+  </defs>
+  <rect width="512" height="512" rx="96" fill="url(#ball)"/>
+  <rect width="512" height="512" rx="96" fill="url(#dimples)" opacity=".95"/>
+  <g transform="translate(256 256) scale(.86) translate(-256 -246)">
+    <rect x="260" y="78" width="30" height="300" rx="15" fill="#16241b"/>
+    <path d="M290 84 L426 134 L290 184 Z" fill="#c8f25a" stroke="#16241b" stroke-width="14" stroke-linejoin="round"/>
+    <path d="M70 378 H150 L184 312 L224 432 L254 378 H442" fill="none" stroke="#16241b" stroke-width="34" stroke-linecap="round" stroke-linejoin="round"/>
+  </g>
 </svg>
