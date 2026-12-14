@@ -3,6 +3,7 @@ import { Link, useOutletContext, useParams } from 'react-router-dom'
 import { categoryOf } from '../../data/demo'
 import { fmtDate } from '../../lib/posts'
 import { supabase } from '../../lib/supabase'
+import { mapUrl } from '../../lib/geo'
 import { notifyResolved } from '../../lib/push'
 import type { DirectionContext } from './DirectionLayout'
 import { ago, selectTickets, STATUS_LABEL, StatusStepper, type Status, type Ticket } from './Tickets'
@@ -19,9 +20,20 @@ const PUBLIC_NOTES = [
   'Hors du périmètre du golf (commune)',
 ]
 
-type Report = { id: string; description: string; photo_path: string | null; created_at: string; players: { pseudo: string } | null }
+type Report = { id: string; description: string; photo_path: string | null; created_at: string; players: { pseudo: string } | null; lat?: number | null; lng?: number | null; accuracy_m?: number | null }
 type Event = { id: number; kind: 'statut' | 'note' | 'ia' | 'public' | 'assign' | 'photo'; status: Status | null; note: string | null; user_id: string | null; created_at: string }
 type Save = 'idle' | 'saving' | 'saved' | 'error'
+
+// La position GPS (SQL 21) est lue si la base la connaît ; sinon on s'en passe.
+let withGeo = true
+async function loadReports(ticketId: string) {
+  const get = () => supabase.from('reports')
+    .select(`id, description, photo_path, created_at, players(pseudo)${withGeo ? ', lat, lng, accuracy_m' : ''}`)
+    .eq('ticket_id', ticketId).order('created_at', { ascending: false })
+  let r = await get()
+  if (withGeo && r.error?.code === '42703') { withGeo = false; r = await get() }
+  return r as unknown as { data: Report[] | null; error: { message: string } | null }
+}
 
 export function TicketDetail() {
   const { id } = useParams()
@@ -45,7 +57,7 @@ export function TicketDetail() {
     if (!id) return
     const [t, r, e] = await Promise.all([
       selectTickets<Ticket>((cols) => supabase.from('tickets').select(cols).eq('id', id).maybeSingle() as unknown as PromiseLike<{ data: Ticket | null; error: { code?: string; message: string } | null }>),
-      supabase.from('reports').select('id, description, photo_path, created_at, players(pseudo)').eq('ticket_id', id).order('created_at', { ascending: false }),
+      loadReports(id),
       supabase.from('ticket_events').select('id, kind, status, note, user_id, created_at').eq('ticket_id', id).order('created_at', { ascending: false }),
     ])
     const err = t.error ?? r.error ?? e.error
@@ -238,6 +250,11 @@ export function TicketDetail() {
             <li key={r.id}>
               <div className="q-head"><strong>{r.players?.pseudo ?? 'Joueur'}</strong><span>{ago(r.created_at)}</span></div>
               <p>{r.description || <em className="muted">Sans description{r.photo_path ? ' (photo)' : ''}</em>}</p>
+              {r.lat != null && r.lng != null && (
+                <a className="report-geo" href={mapUrl(r.lat, r.lng)} target="_blank" rel="noreferrer">
+                  📍 Voir l'endroit sur la carte{r.accuracy_m != null ? ` (± ${Math.round(r.accuracy_m)} m)` : ''}
+                </a>
+              )}
             </li>
           ))}
         </ul>

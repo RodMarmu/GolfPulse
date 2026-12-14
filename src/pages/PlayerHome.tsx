@@ -107,7 +107,7 @@ export function PlayerHome() {
           <span className={`pill ${course.cls}`}>{course.label}</span>
           {tenant?.course_message && <p className="small">{tenant.course_message}</p>}
         </div>
-        {canReport ? <Link to="/signaler" className="btn pulse">Signaler une anomalie</Link>
+        {canReport ? <Link to="/signaler" className="btn pulse report-here">📍 Signaler ici</Link>
           : <p className="small paused">Les signalements sont momentanément fermés sur ce golf. Tu peux toujours consulter l'état du parcours.</p>}
         {conditions.length > 0 && (
           <div className="conditions">

@@ -6,7 +6,10 @@ import { Camera } from './Camera'
 import { useTenant } from '../lib/useTenant'
 import { addReport, meToo } from '../lib/reports'
 import { useOnline } from '../lib/useOnline'
+import { getPreciseFix, USEFUL_ACCURACY_M, type Fix } from '../lib/geo'
+import { guessHole, rememberHole } from '../lib/holeGuess'
 
+type GeoState = { state: 'pending' } | { state: 'ok'; fix: Fix } | { state: 'off'; reason: string }
 type Issue = { ticket_id: string; category: string; status: string; report_count: number; summary: string | null; urgent: boolean; public_note?: string | null }
 const STATUS: Record<string, string> = { nouveau: 'Signalé', pris_en_compte: 'Pris en compte', en_cours: 'En cours de traitement' }
 
@@ -27,10 +30,36 @@ export function ReportForm() {
   const navigate = useNavigate()
   const [params] = useSearchParams()
   const fromQr = params.get('qr') === '1'
-  const [hole, setHole] = useState(() => {
+  const holes = tenant?.holes ?? 18
+  // Trou pré-rempli : QR du départ, sinon deviné d'après le dernier trou connu. Sinon on le demande.
+  const [initial] = useState(() => {
     const n = Number(params.get('trou'))
-    return n >= 1 && n <= (tenant?.holes ?? 18) ? n : 1
+    if (n >= 1 && n <= holes) return { hole: n, how: fromQr ? 'qr' : 'lien' } as const
+    const g = guessHole(tenant?.slug, holes)
+    return g ? { hole: g, how: 'devine' } as const : { hole: null, how: 'aucun' } as const
   })
+  const [hole, setHoleState] = useState<number | null>(initial.hole)
+  const [holeTouched, setHoleTouched] = useState(false)
+  const [pickHole, setPickHole] = useState(initial.hole === null)
+  const setHole = (n: number) => { setHoleState(n); setHoleTouched(true); setPickHole(false) }
+
+  // Position GPS jointe au signalement : demandée dès l'ouverture pour être prête à l'envoi.
+  const [geo, setGeo] = useState<GeoState>({ state: 'pending' })
+  const fixPromise = useRef<Promise<Fix | null>>(null)
+  const locate = () => {
+    setGeo({ state: 'pending' })
+    const p = getPreciseFix().then(
+      (fix) => {
+        if (fix.accuracy > USEFUL_ACCURACY_M) { setGeo({ state: 'off', reason: 'trop imprécise' }); return null }
+        setGeo({ state: 'ok', fix }); return fix
+      },
+      (e: Error) => { setGeo({ state: 'off', reason: e.message === 'refus' ? 'refusée' : 'introuvable' }); return null },
+    )
+    fixPromise.current = p
+  }
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  useEffect(() => { locate() }, [])
+  useEffect(() => { if (fromQr && tenant?.slug && initial.hole) rememberHole(tenant.slug, initial.hole) }, [fromQr, tenant?.slug, initial.hole])
   const [category, setCategory] = useState<string | null>(null)
   const [description, setDescription] = useState('')
   const [photo, setPhoto] = useState<string>()
@@ -43,7 +72,8 @@ export function ReportForm() {
   const confirmIssue = async (i: Issue) => {
     setBusy(i.ticket_id); setMeTooError(undefined)
     try {
-      const added = await meToo(i, hole)
+      const added = await meToo(i, hole!)
+      if (slug) rememberHole(slug, hole!)
       navigate(added ? '/?merci=moi-aussi' : '/?merci=deja')
     } catch {
       setMeTooError('Impossible pour le moment. Réessaie avec du réseau.')
@@ -54,7 +84,7 @@ export function ReportForm() {
   // Problèmes déjà signalés sur ce trou (si le réseau le permet).
   const slug = tenant?.slug
   useEffect(() => {
-    if (!slug || !online) return
+    if (!slug || !online || hole === null) return
     let alive = true
     supabase.rpc('open_issues', { p_tenant_slug: slug, p_hole: hole }).then(({ data }) => {
       if (alive) setIssues({ hole, list: (data as Issue[] | null) ?? [] })
@@ -64,29 +94,58 @@ export function ReportForm() {
   const known = issues?.hole === hole ? issues.list : []
   const pickFile = async (f: File | undefined) => { if (f) setPhoto(await compress(f)) }
 
+  const [sending, setSending] = useState(false)
+
   // Golf pas encore inscrit : l'accueil propose de le recommander.
   if (tenant && !tenant.active) return <Navigate to="/" replace />
 
-  const submit = (e: React.FormEvent) => {
+  const submit = async (e: React.FormEvent) => {
     e.preventDefault()
-    if (!category) return
-    addReport({ hole, category, description, photo })
+    if (!category || hole === null || sending) return
+    setSending(true)
+    // Position pas encore trouvée : on l'attend au plus 3 secondes, puis on envoie sans.
+    const fix = geo.state === 'ok' ? geo.fix
+      : await Promise.race([fixPromise.current ?? Promise.resolve(null), new Promise<null>((r) => setTimeout(() => r(null), 3000))])
+    addReport({ hole, category, description, photo, ...(fix ? { lat: fix.lat, lng: fix.lng, accuracy: fix.accuracy } : {}) })
+    if (slug) rememberHole(slug, hole)
     navigate(online ? '/?merci=1' : '/?merci=hors-ligne')
   }
 
+  const holeHint = holeTouched ? null
+    : initial.how === 'qr' ? '📍 Trou rempli grâce au QR code du départ.'
+    : initial.how === 'devine' ? 'Trou deviné d\'après ton dernier trou connu. Pas le bon ? Touche-le.'
+    : null
+
   return (
-    <form onSubmit={submit} className="form">
-      <h2>Signaler une anomalie</h2>
+    <form onSubmit={(e) => void submit(e)} className="form express">
+      <div className="express-head">
+        <h2>Signaler ici</h2>
+        {hole !== null && (
+          <button type="button" className={`hole-chip ${pickHole ? 'open' : ''}`} onClick={() => setPickHole(!pickHole)}
+            aria-expanded={pickHole} aria-label={`Trou ${hole}, changer`}>
+            ⛳ Trou {hole} <span aria-hidden="true">✏️</span>
+          </button>
+        )}
+      </div>
+      {holeHint && !pickHole && <p className="hint qr-hint">{holeHint}</p>}
+      {pickHole && (
+        <>
+          <label id="hole-label">{hole === null ? 'Sur quel trou es-tu ?' : 'Changer de trou'}</label>
+          <div className="hole-grid" role="group" aria-labelledby="hole-label">
+            {Array.from({ length: holes }, (_, i) => (
+              <button type="button" key={i + 1} className={hole === i + 1 ? 'sel' : ''} aria-pressed={hole === i + 1}
+                onClick={() => setHole(i + 1)}>{i + 1}</button>
+            ))}
+          </div>
+        </>
+      )}
+      <p className={`geo-status small ${geo.state}`}>
+        {geo.state === 'pending' ? '📍 Recherche de ta position…'
+          : geo.state === 'ok' ? <>📍 Ta position sera jointe (± {geo.fix.accuracy} m) : la direction verra l'endroit exact.</>
+          : <>📍 Position {geo.reason} : le signalement partira sans.{geo.reason !== 'refusée' && <> <button type="button" className="link small" onClick={locate}>Réessayer</button></>}</>}
+      </p>
 
-      <label htmlFor="hole">Trou</label>
-      <select id="hole" value={hole} onChange={(e) => setHole(Number(e.target.value))}>
-        {Array.from({ length: tenant?.holes ?? 18 }, (_, i) => (
-          <option key={i + 1} value={i + 1}>Trou {i + 1}</option>
-        ))}
-      </select>
-      {fromQr && <p className="hint qr-hint">📍 Trou rempli grâce au QR code du départ.</p>}
-
-      {known.length > 0 && (
+      {hole !== null && known.length > 0 && (
         <div className="card known">
           <strong>⚠️ Déjà signalé au trou {hole}</strong>
           <ul>
@@ -111,7 +170,7 @@ export function ReportForm() {
         </div>
       )}
 
-      <label>Catégorie</label>
+      <label>Quel problème ?</label>
       <div className="cat-grid">
         {categoriesOf(tenant).filter((c) => !c.hidden).map((c) => (
           <button
@@ -127,7 +186,7 @@ export function ReportForm() {
         ))}
       </div>
 
-      <label>Photo</label>
+      <label>Photo et précisions <span className="optional">(facultatif)</span></label>
       {photo ? (
         <div className="photo-preview">
           <img src={photo} alt="Aperçu de la photo" className="preview" />
@@ -153,13 +212,15 @@ export function ReportForm() {
         />
       )}
 
-      <label htmlFor="desc">Description</label>
-      <textarea id="desc" rows={3} value={description} onChange={(e) => setDescription(e.target.value)}
+      <textarea id="desc" rows={2} aria-label="Précisions" className="desc-after-photo" value={description} onChange={(e) => setDescription(e.target.value)}
         placeholder="Ex. : sable manquant côté gauche du bunker" />
 
-      <button className="btn block pulse" disabled={!category}>
-        {online ? 'Envoyer' : 'Enregistrer (envoi au retour du réseau)'}
-      </button>
+      <div className="send-bar">
+        <button className="btn block pulse" disabled={!category || hole === null || sending}>
+          {sending ? 'Envoi…' : !online ? 'Enregistrer (envoi au retour du réseau)'
+            : hole === null ? 'Choisis le trou' : !category ? 'Choisis le problème' : `Envoyer · trou ${hole}`}
+        </button>
+      </div>
     </form>
   )
 }
