@@ -1,4 +1,5 @@
 import { useEffect } from 'react'
+import { CategoryIcon, HoleBall, Icon } from '../lib/icons'
 import { Link, useSearchParams } from 'react-router-dom'
 import { useInstallPrompt } from '../pwa/useInstallPrompt'
 import { afterPhotoUrl, markResolvedSeen, syncStatuses, useReports, type Report } from '../lib/reports'
@@ -107,7 +108,7 @@ export function PlayerHome() {
           <span className={`pill ${course.cls}`}>{course.label}</span>
           {tenant?.course_message && <p className="small">{tenant.course_message}</p>}
         </div>
-        {canReport ? <Link to="/signaler" className="btn pulse report-here">📍 Signaler ici</Link>
+        {canReport ? <Link to="/signaler" className="btn pulse report-here"><span className="rh-ic"><Icon name="pin" size={22} stroke={2} /></span><span className="rh-txt">Signaler ici<small>Trou deviné · 3 touches</small></span><Icon name="chev" size={20} stroke={2.2} /></Link>
           : <p className="small paused">Les signalements sont momentanément fermés sur ce golf. Tu peux toujours consulter l'état du parcours.</p>}
         {conditions.length > 0 && (
           <div className="conditions">
@@ -152,9 +153,9 @@ export function PlayerHome() {
             const pill = statusPill(r)
             return (
               <li key={r.id} className="card row">
-                <span className="ic">{cat?.icon}</span>
+                <HoleBall hole={r.hole} />
                 <div className="grow">
-                  <strong>Trou {r.hole} · {cat?.label}</strong>
+                  <strong><span className="inline-ic"><CategoryIcon cat={cat} size={16} /></span> {cat?.label}</strong>
                   <div className="muted small">{fmtDate(r.createdAt)}{r.description ? ` · ${r.description}` : ''}</div>
                   {r.ticketStatus === 'resolu' && r.resolvedAt && <div className="small seen">Résolu le {fmtDate(r.resolvedAt)}</div>}
                   {r.publicNote && <div className="small public-msg">💬 La direction : {r.publicNote}</div>}

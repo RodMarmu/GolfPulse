@@ -1,4 +1,5 @@
 import { categoriesOf, categoryOf, type Category } from '../lib/categories'
+import { CategoryIcon } from '../lib/icons'
 import { useTenant } from '../lib/useTenant'
 import { useBoard, type BoardItem } from '../lib/board'
 import { fmtDate } from '../lib/posts'
@@ -37,7 +38,7 @@ export function CourseBoard({ slug }: { slug: string }) {
         return (
           <details key={cat.id} open={pending.length > 0 && groups.length <= 3}>
             <summary>
-              <span className="ic">{cat.icon}</span>
+              <span className="ic"><CategoryIcon cat={cat} /></span>
               <span className="grow"><strong>{cat.label}</strong></span>
               <span className="counts">
                 {pending.length > 0 && <span className={`pill ${cat.urgent ? 'pill-crit' : 'pill-warn'}`}>{pending.length} en cours</span>}

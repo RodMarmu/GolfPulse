@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useMemo, useState } from 'react'
+import { CategoryIcon, HoleBall, Icon } from '../../lib/icons'
 import { Link, useOutletContext } from 'react-router-dom'
 import { categoryOf } from '../../data/demo'
 import { supabase } from '../../lib/supabase'
@@ -154,17 +155,17 @@ export function Tickets() {
           return (
             <li key={t.id} className={`tcard s-${t.status} ${t.urgent ? 'urgent' : ''}`}>
               <Link to={`/direction/tickets/${t.id}`} className="tcard-main">
-                <span className="tcard-ic">{cat?.icon ?? '📌'}</span>
+                <HoleBall hole={t.hole} />
                 <div className="grow">
                   <div className="tcard-title">
-                    <strong>Trou {t.hole}</strong> · {cat?.label ?? t.category}
+                    <span className="tcard-cat"><CategoryIcon cat={cat} size={17} /></span><strong>Trou {t.hole}</strong> · {cat?.label ?? t.category}
                     {t.urgent && <span className="pill pill-crit">Urgent</span>}
                   </div>
                   {t.summary && <div className="tcard-sum">{t.summary}</div>}
                   {t.public_note && <div className="small public-msg">💬 {t.public_note}</div>}
                   <div className="tcard-meta">
                     <span className={`sbadge s-${t.status}`}>{STATUS_LABEL[t.status]}</span>
-                    <span>👤 {t.report_count}</span>
+                    <span className="meta-ic"><Icon name="users" size={14} /> {t.report_count}</span>
                     {t.assigned_to && <span className="assignee">👷 {t.assigned_to === userId ? 'moi' : who(t.assigned_to) || 'équipe'}</span>}
                     {t.after_photo && <span>📸</span>}
                     <span>{ago(t.last_reported_at)}</span>

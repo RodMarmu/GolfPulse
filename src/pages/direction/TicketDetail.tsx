@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
+import { CategoryIcon } from '../../lib/icons'
 import { Link, useOutletContext, useParams } from 'react-router-dom'
 import { categoryOf } from '../../data/demo'
 import { fmtDate } from '../../lib/posts'
@@ -156,7 +157,7 @@ export function TicketDetail() {
 
       <section className={`panel tk-hero ${ticket.urgent ? 'urgent' : ''}`}>
         <div className="hero-top">
-          <span className="tcard-ic big">{cat?.icon ?? '📌'}</span>
+          <span className="tcard-ic big"><CategoryIcon cat={cat} size={26} /></span>
           <div className="grow">
             <h2>Trou {ticket.hole} · {cat?.label ?? ticket.category}</h2>
             <div className="tcard-meta">
