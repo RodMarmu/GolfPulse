@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
+import { CategoryIcon, Icon } from '../lib/icons'
 import { Navigate, useNavigate, useSearchParams } from 'react-router-dom'
 import { categoriesOf, categoryOf } from '../lib/categories'
 import { supabase } from '../lib/supabase'
@@ -123,7 +124,7 @@ export function ReportForm() {
         {hole !== null && (
           <button type="button" className={`hole-chip ${pickHole ? 'open' : ''}`} onClick={() => setPickHole(!pickHole)}
             aria-expanded={pickHole} aria-label={`Trou ${hole}, changer`}>
-            ⛳ Trou {hole} <span aria-hidden="true">✏️</span>
+            Trou {hole} <span aria-hidden="true">✎</span>
           </button>
         )}
       </div>
@@ -133,7 +134,7 @@ export function ReportForm() {
           <label id="hole-label">{hole === null ? 'Sur quel trou es-tu ?' : 'Changer de trou'}</label>
           <div className="hole-grid" role="group" aria-labelledby="hole-label">
             {Array.from({ length: holes }, (_, i) => (
-              <button type="button" key={i + 1} className={hole === i + 1 ? 'sel' : ''} aria-pressed={hole === i + 1}
+              <button type="button" key={i + 1} className={`ball ${hole === i + 1 ? 'sel' : ''}`} aria-pressed={hole === i + 1}
                 onClick={() => setHole(i + 1)}>{i + 1}</button>
             ))}
           </div>
@@ -151,7 +152,7 @@ export function ReportForm() {
           <ul>
             {known.map((i) => (
               <li key={i.ticket_id} className={category === i.category ? 'match' : ''}>
-                <span>{categoryOf(i.category)?.icon} <strong>{categoryOf(i.category)?.label ?? i.category}</strong>
+                <span><CategoryIcon cat={categoryOf(i.category)} size={16} /> <strong>{categoryOf(i.category)?.label ?? i.category}</strong>
                   {i.summary ? ` : ${i.summary}` : ''}</span>
                 <span className="small muted">
                   {i.report_count} signalement{i.report_count > 1 ? 's' : ''} · {STATUS[i.status] ?? i.status}
@@ -180,7 +181,7 @@ export function ReportForm() {
             onClick={() => setCategory(c.id)}
             aria-pressed={category === c.id}
           >
-            <span className="ic">{c.icon}</span>
+            <span className="ic"><CategoryIcon cat={c} size={26} /></span>
             {c.label}
           </button>
         ))}
@@ -197,8 +198,8 @@ export function ReportForm() {
         </div>
       ) : (
         <div className="photo-buttons">
-          <button type="button" className="btn" onClick={() => setCamera(true)}>📷 Prendre une photo</button>
-          <button type="button" className="btn ghost" onClick={() => gallery.current?.click()}>🖼️ Galerie</button>
+          <button type="button" className="btn photo-take" onClick={() => setCamera(true)}><Icon name="camera" size={20} /> Prendre une photo</button>
+          <button type="button" className="btn ghost" onClick={() => gallery.current?.click()}>Galerie</button>
         </div>
       )}
       <input ref={nativeCamera} type="file" accept="image/*" capture="environment" hidden

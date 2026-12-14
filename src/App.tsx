@@ -1,4 +1,5 @@
 import { Link, NavLink, Navigate, Route, Routes, useLocation } from 'react-router-dom'
+import { Icon } from './lib/icons'
 import { PwaBanners } from './pwa/PwaBanners'
 import { useTenant } from './lib/useTenant'
 import { PlayerHome } from './pages/PlayerHome'
@@ -59,9 +60,9 @@ export default function App() {
   return (
     <div className="app">
       <header className="topbar">
-        <span className="brand"><span className="live" aria-hidden="true" />GolfPulse</span>
+        <span className="brand"><span className="brand-ball" aria-hidden="true"><span className="live" /></span>GolfPulse</span>
         {pro ? <Link className="tenant" to="/direction">Espace direction</Link>
-          : <Link className="tenant" to="/golf" title="Changer de golf">{tenant ? `${tenant.name} ▾` : 'Choisir un golf'}</Link>}
+          : <Link className="tenant" to="/golf" title="Changer de golf">{tenant ? <>{tenant.name} <span aria-hidden="true">▾</span></> : 'Choisir un golf'}</Link>}
       </header>
       <PwaBanners />
       <main className="content">
@@ -88,11 +89,11 @@ export default function App() {
         </Routes>
       </main>
       {!pro && <nav className="tabbar" aria-label="Navigation principale">
-        <NavLink to="/" end><span className="ic">🏠</span>Accueil</NavLink>
-        <NavLink to="/signaler"><span className="ic">📸</span>Signaler</NavLink>
-        <NavLink to="/club"><span className="ic">📣</span>Club</NavLink>
-        {hasFeature(tenant, 'classement') && <NavLink to="/jeu"><span className="ic">🏅</span>Classement</NavLink>}
-        <NavLink to="/direction"><span className="ic">📊</span>Direction</NavLink>
+        <NavLink to="/" end><Icon name="flag" />Accueil</NavLink>
+        <NavLink to="/signaler"><Icon name="pin" />Signaler</NavLink>
+        <NavLink to="/club"><Icon name="house" />Club</NavLink>
+        {hasFeature(tenant, 'classement') && <NavLink to="/jeu"><Icon name="trophy" />Classement</NavLink>}
+        <NavLink to="/direction"><Icon name="card" />Direction</NavLink>
       </nav>}
     </div>
   )

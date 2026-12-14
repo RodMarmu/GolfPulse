@@ -1,14 +1,14 @@
 :root {
   color-scheme: light;
-  --brand: #1b5e3f; --brand-dark: #12432c; --brand-light: #e6f0ea; --brand-soft: #f1f7f3;
-  --text: #0b0b0b; --text-2: #52514e; --muted: #6b6a64; --grid: #e1e0d9; --border: rgba(11, 11, 11, .1);
+  --brand: #2e7d4f; --brand-dark: #16241b; --brand-light: #eef8d2; --brand-soft: #f2f4f0;
+  --text: #16241b; --text-2: #46524a; --muted: #5a665e; --grid: #e3e8e1; --border: rgba(22, 36, 27, .08);
   --good: #0b7a0b; --warning: #8a5a00; --critical: #b3261e;
   /* Accent « Pulse » : en fond avec texte vert profond, ou sur fond vert. Jamais en texte sur blanc (illisible). */
-  --pulse: #c8f25a; --pulse-ink: #12432c;
+  --pulse: #c8f25a; --pulse-ink: #16241b; --pulse-edge: #8db322;
   --attention: #fab219; --attention-strong: #e0a100; --critical-soft: #fdeceb; --critical-ink: #8c1d18; --warning-soft: #fff4e0;
   --ai: #3b3a8f; --ai-soft: #f1f0fb; --field: #f5f4f0;
   --radius: 14px;
-  font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
+  font-family: "Inter", system-ui, -apple-system, "Segoe UI", sans-serif;
 }
 * { box-sizing: border-box; }
 body { margin: 0; background: var(--brand-soft); color: var(--text); }
@@ -689,3 +689,172 @@ textarea.full:focus { outline: 2px solid var(--brand); background: #fff; }
 .send-bar { position: sticky; bottom: calc(58px + env(safe-area-inset-bottom)); margin-top: 16px; padding: 14px 0 10px;
   background: linear-gradient(to bottom, rgba(241, 247, 243, 0), var(--brand-soft) 35%); }
 .report-geo { font-size: 13px; font-weight: 600; }
+
+
+/* =====================================================================
+   Thème « balle de golf » (2026-12) : blanc alvéolé, surfaces creusées,
+   citron réservé à l'action, aucun fond sombre. Ces règles complètent et
+   remplacent les styles plus haut.
+   ===================================================================== */
+@font-face { font-family: "Inter"; font-style: normal; font-display: swap; font-weight: 100 900;
+  src: url("@fontsource-variable/inter/files/inter-latin-wght-normal.woff2") format("woff2-variations"); }
+@font-face { font-family: "Outfit"; font-style: normal; font-display: swap; font-weight: 600;
+  src: url("@fontsource/outfit/files/outfit-latin-600-normal.woff2") format("woff2"); }
+@font-face { font-family: "Outfit"; font-style: normal; font-display: swap; font-weight: 700;
+  src: url("@fontsource/outfit/files/outfit-latin-700-normal.woff2") format("woff2"); }
+:root {
+  --title: "Outfit", "Inter", system-ui, sans-serif;
+  --ink: #16241b; --lime-soft: #eef8d2; --lime-ink: #3b5208; --grass: #2e7d4f;
+  --lift: inset 0 1px 0 #fff, 0 1px 2px rgba(22, 36, 27, .06), 0 8px 20px rgba(22, 36, 27, .06);
+  --well: inset 0 2px 4px rgba(22, 36, 27, .08), inset 0 0 0 1px rgba(22, 36, 27, .05);
+  --dimple: radial-gradient(circle, rgba(22, 36, 27, .045) 0 3px, transparent 3.6px) 0 0 / 14px 14px,
+            radial-gradient(circle, rgba(22, 36, 27, .045) 0 3px, transparent 3.6px) 7px 7px / 14px 14px, #fff;
+  --radius: 20px;
+}
+body { background: var(--brand-soft); -webkit-font-smoothing: antialiased; }
+h1, h2, .brand, .tk-hero h2, .big-points, .kpi-tile strong { font-family: var(--title); letter-spacing: -.01em; }
+h2 { font-size: 19px; font-weight: 600; }
+.svg-ic { flex: none; vertical-align: -4px; }
+.inline-ic { color: var(--muted); }
+.inline-ic .svg-ic, .tcard-cat .svg-ic { vertical-align: -3px; }
+
+/* Barre du haut : blanche, logo balle */
+.topbar { background: #fff; color: var(--ink); box-shadow: 0 1px 0 var(--grid); }
+.brand { font-size: 19px; font-weight: 700; gap: 10px; }
+.brand-ball { position: relative; width: 26px; height: 26px; border-radius: 50%; background: var(--dimple);
+  background-size: 6px 6px; box-shadow: inset -3px -4px 7px rgba(22, 36, 27, .12), inset 2px 2px 4px #fff, 0 1px 4px rgba(22, 36, 27, .18); }
+.brand-ball .live { position: absolute; right: -2px; bottom: -1px; box-shadow: 0 0 0 2px #fff; }
+.tenant { color: var(--ink); font-weight: 600; opacity: 1; }
+.banner-info { background: var(--lime-soft); color: var(--ink); }
+.banner button { background: #fff; color: var(--ink); box-shadow: var(--lift); }
+
+/* Barre d'onglets */
+.tabbar { box-shadow: 0 -1px 0 var(--grid); border-top: 0; padding-top: 4px; }
+.tabbar a { gap: 3px; font-weight: 500; }
+.tabbar a.active { color: var(--ink); font-weight: 700; }
+.tabbar a.active .svg-ic { stroke-width: 2.1; }
+.tabbar a.active::before { background: var(--pulse-edge); height: 3px; left: 36%; right: 36%; border-radius: 0 0 3px 3px; }
+
+/* Cartes et surfaces */
+.card, .panel, .kpi-tile, .tcard, .empty, .board details, .badge { border: 0; border-radius: var(--radius); box-shadow: var(--lift); }
+.card.urgent { box-shadow: inset 0 0 0 2px var(--critical), 0 8px 20px rgba(180, 38, 26, .1); }
+.card.status { background: var(--dimple); border-radius: 28px; padding: 18px; }
+.card.status .muted { font-size: 12.5px; }
+.card.closure { background: var(--warning-soft); box-shadow: none; }
+.celebrate, .celebrate.resolved { background: var(--lime-soft); box-shadow: none; }
+.game-teaser { box-shadow: var(--lift); }
+.alerts.on { background: var(--lime-soft); box-shadow: none; }
+.nearby { background: #e9f1fb; box-shadow: none; }
+.known { background: var(--warning-soft); border: 0; box-shadow: none; border-radius: var(--radius); }
+.known li { border-radius: 14px; }
+.known li.match { outline: 2px solid var(--pulse-edge); }
+.public-msg { background: #e7f0fb; color: #1d4f86; border-radius: 10px; }
+
+/* Boutons : pilule citron en relief, texte vert-noir */
+.btn { background: var(--pulse); color: var(--ink); border-radius: 999px; font-weight: 800;
+  box-shadow: inset 0 -3px 0 rgba(22, 36, 27, .12), 0 4px 12px rgba(141, 179, 34, .3); }
+.btn:active { transform: translateY(1px); box-shadow: inset 0 -1px 0 rgba(22, 36, 27, .12); }
+.btn.ghost { background: #fff; color: var(--ink); border: 0; box-shadow: var(--lift); }
+.btn.small { padding: 8px 14px; }
+.btn.report-here { display: flex; align-items: center; gap: 12px; width: 100%; padding: 12px 16px 12px 12px; text-align: left;
+  box-shadow: inset 0 -3px 0 rgba(22, 36, 27, .12), 0 8px 18px rgba(141, 179, 34, .38); }
+.rh-ic { width: 42px; height: 42px; border-radius: 50%; display: grid; place-items: center; background: rgba(255, 255, 255, .55); flex: none; }
+.rh-txt { flex: 1; display: flex; flex-direction: column; font-size: 17px; }
+.rh-txt small { font-size: 12.5px; font-weight: 500; opacity: .8; }
+.link, .back, .seen, .meta { color: var(--ink); }
+.seen { color: var(--grass); }
+.count, .kpi strong, .big-points, .rules strong { color: var(--grass); }
+
+/* Pastilles et puces */
+.pill-open, .sbadge.s-resolu { background: var(--lime-soft); color: var(--lime-ink); }
+.pill-warn { background: var(--warning-soft); color: var(--warning); }
+.cond { background: var(--brand-soft); box-shadow: var(--well); }
+.cond.good { background: var(--brand-soft); color: var(--ink); }
+.chip { border: 0; box-shadow: var(--lift); color: var(--ink); }
+.chip.on { background: var(--pulse); color: var(--ink); box-shadow: none; }
+.quick button, .fac-tabs button, .fac-add button { border: 0; box-shadow: var(--lift); color: var(--ink); }
+.quick button.on, .fac-tabs button.on, .fac-add button.on { background: var(--pulse); color: var(--ink); }
+.fac-tabs button.add { color: var(--ink); }
+
+/* Numéro de trou en balle de golf */
+.hole-ball { flex: none; width: 42px; height: 42px; border-radius: 50%; display: grid; place-items: center;
+  background: var(--dimple); background-size: 7px 7px;
+  box-shadow: inset -4px -5px 9px rgba(22, 36, 27, .1), inset 3px 3px 5px #fff, 0 2px 6px rgba(22, 36, 27, .12);
+  font-family: var(--title); font-weight: 700; font-size: 16px; color: var(--ink); }
+.hole-ball.sm { width: 34px; height: 34px; font-size: 14px; }
+.hole-ball.lg { width: 52px; height: 52px; font-size: 20px; }
+
+/* Signalement express */
+.cat-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+.cat { border: 0; border-radius: 18px; padding: 13px 6px 11px; gap: 7px; font-size: 13.5px; color: var(--ink); box-shadow: var(--lift); }
+.cat .ic { line-height: 1; }
+.cat.urgent .ic { color: var(--critical); }
+.cat.sel, .cat.urgent.sel { background: var(--lime-soft); color: var(--ink); box-shadow: inset 0 0 0 2px var(--pulse-edge); border: 0; }
+.cat.sel .ic { color: var(--lime-ink); }
+.cat.urgent.sel { background: var(--critical-soft); box-shadow: inset 0 0 0 2px var(--critical); }
+.cat.urgent.sel .ic { color: var(--critical); }
+.hole-chip { border: 0; background: #fff; color: var(--ink); box-shadow: var(--lift); font-family: var(--title); }
+.hole-chip.open { background: var(--pulse); color: var(--ink); }
+.hole-grid { grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 8px 4px; }
+.hole-grid button.ball { justify-self: center; width: 44px; height: 44px; min-height: 0; padding: 0; border: 0; border-radius: 50%;
+  background: var(--brand-soft); box-shadow: var(--well); color: var(--muted); font-weight: 600; }
+.hole-grid button.ball.sel { background: var(--dimple); background-color: var(--pulse); background-size: 7px 7px; color: var(--ink); font-weight: 800;
+  box-shadow: inset -4px -5px 9px rgba(22, 36, 27, .12), inset 3px 3px 5px rgba(255, 255, 255, .7), 0 2px 6px rgba(141, 179, 34, .4); }
+.hole-grid button.on { background: var(--pulse); color: var(--ink); }
+.geo-status.ok { color: var(--grass); }
+.send-bar { background: var(--brand-soft); }
+.form label { color: var(--muted); letter-spacing: .08em; font-size: 11.5px; }
+.form select, .form textarea, .form input:not([type=checkbox]):not([type=file]), .form input[type=email], .pseudo-form input,
+.golf-picker input[type=search], .public-note textarea {
+  border: 0; border-radius: 16px; background: var(--brand-soft); box-shadow: var(--well); }
+.photo-buttons .btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; }
+
+/* Accueil : listes */
+.card.row > .hole-ball { margin-right: 2px; }
+.board summary .ic { color: var(--ink); line-height: 1; }
+
+/* Direction */
+.subnav a.active { background: var(--pulse); color: var(--ink); }
+.dir-top .subnav { background: var(--brand-soft); box-shadow: var(--well); border-radius: 999px; padding: 4px; }
+.dir-top .subnav a { border-radius: 999px; }
+.dir-top .subnav a.active { background: #fff; color: var(--ink); box-shadow: 0 1px 3px rgba(22, 36, 27, .14); }
+.icon-btn { background: #fff; color: var(--ink); border-radius: 50%; box-shadow: var(--lift); display: inline-grid; place-items: center; }
+.seg { background: var(--brand-soft); box-shadow: var(--well); border-radius: 999px; }
+.seg-btn { border-radius: 999px; }
+.seg-btn.on .seg-count { background: var(--lime-soft); color: var(--ink); }
+.seg-btn.ouvert.on { background: var(--pulse); color: var(--ink); }
+.tcard { border-radius: 22px; }
+.tcard::before { display: none; }
+.tcard.urgent { box-shadow: inset 0 0 0 2px var(--critical), 0 8px 20px rgba(180, 38, 26, .1); }
+.tcard-main { padding: 14px; align-items: center; }
+.tcard-main .grow { align-self: flex-start; }
+.tcard-cat { color: var(--muted); }
+.tcard-cat:empty { display: none; }
+.tcard-title { font-size: 15px; }
+.tcard-ic { background: var(--brand-soft); box-shadow: var(--well); color: var(--ink); border-radius: 50%; }
+.meta-ic { display: inline-flex; align-items: center; gap: 3px; }
+.sbadge { padding: 3px 9px; }
+.sbadge.s-pris_en_compte, .sbadge.s-en_cours { background: var(--warning-soft); color: var(--warning); }
+.tcard-next { background: transparent; color: var(--ink); border-top: 1px solid var(--grid); padding: 12px; font-size: 14px; }
+.tcard-next:active { background: var(--lime-soft); }
+.chev { color: #b9c1bb; }
+.yesno { border: 0; box-shadow: var(--well); border-radius: 999px; }
+.yesno button { background: transparent; }
+.yesno button.on.yes { background: var(--pulse); color: var(--ink); }
+.tile.good { border-color: var(--pulse-edge); background: var(--lime-soft); }
+.tile.good .tile-state { background: var(--pulse); color: var(--ink); }
+.save-pill { background: var(--ink); }
+.save-pill.saved { background: var(--pulse); color: var(--ink); }
+.hb-bar, .m-bar, .bar span { background: var(--pulse-edge); }
+.hbars li:hover .hb-bar, .m-col.on .m-bar { background: var(--grass); }
+.golf-item { border: 0; box-shadow: var(--lift); }
+.golf-item.on { background: var(--lime-soft); box-shadow: inset 0 0 0 2px var(--pulse-edge); }
+.badge.got, .board .me { background: var(--lime-soft); }
+.field input:focus, .fold input.full:focus, .panel input.full:focus { outline-color: var(--pulse-edge); }
+.emoji-grid button.on { background: var(--lime-soft); outline-color: var(--pulse-edge); }
+.cat-list li.editing { outline-color: var(--pulse-edge); }
+.photo-buttons .btn.photo-take { background: #fff; box-shadow: var(--lift); }
+.alerts.compact { display: block; padding: 10px 14px; box-shadow: none; background: transparent; }
+.alerts.compact summary { list-style: none; cursor: pointer; display: flex; align-items: center; gap: 8px; font-size: 13px; color: var(--muted); }
+.alerts.compact summary::-webkit-details-marker { display: none; }
+.alerts.compact p { margin: 6px 0 0 26px; color: var(--muted); }

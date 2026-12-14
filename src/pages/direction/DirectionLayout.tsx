@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react'
+import { Icon } from '../../lib/icons'
 import { Link, NavLink, Outlet, useLocation, useNavigate } from 'react-router-dom'
 import { supabase } from '../../lib/supabase'
 import { useSession } from '../../lib/useSession'
@@ -200,7 +201,7 @@ export function DirectionLayout() {
           {current.role === 'direction' && <NavLink to="/direction/adherents">Adhérents</NavLink>}
           {current.role === 'direction' && <NavLink to="/direction/golf">Golf</NavLink>}
         </nav>
-        <button className="icon-btn" title="Déconnexion" aria-label="Déconnexion" onClick={() => void supabase.auth.signOut()}>⏻</button>
+        <button className="icon-btn" title="Déconnexion" aria-label="Déconnexion" onClick={() => void supabase.auth.signOut()}><Icon name="power" size={19} /></button>
       </div>
       {current.role === 'staff' && !has('equipe')
         ? <div className="card"><h2>Accès de l'équipe terrain</h2><p className="small">L'accès de l'équipe terrain n'est pas compris dans l'offre actuelle de {current.tenant.name}. Voyez avec la direction du golf.</p></div>
