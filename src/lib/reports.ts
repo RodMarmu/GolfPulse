@@ -25,6 +25,10 @@ export type Report = {
   publicNote?: string | null
   /** Photo « après intervention » (chemin dans le bucket public after-photos). */
   afterPhoto?: string | null
+  /** Position GPS du téléphone au moment du signalement (facultative). */
+  lat?: number
+  lng?: number
+  accuracy?: number
   /** Confirmation « moi aussi » d'un problème déjà signalé. */
   meToo?: boolean
   /** Le joueur a déjà vu le message « résolu, merci ». */
@@ -78,10 +82,14 @@ async function sendReport(r: Report): Promise<number> {
     // "Duplicate" = photo déjà envoyée lors d'une tentative précédente.
     if (error && !/exists|duplicate/i.test(error.message)) throw error
   }
-  const { data, error } = await supabase.rpc('submit_report', {
+  const args = {
     p_id: r.id, p_tenant_slug: r.tenantId, p_hole: r.hole, p_category: r.category,
     p_description: r.description, p_photo_path: photoPath, p_player_token: playerToken,
-  })
+  }
+  const geo = r.lat != null && r.lng != null ? { p_lat: r.lat, p_lng: r.lng, p_accuracy: r.accuracy ?? null } : {}
+  let { data, error } = await supabase.rpc('submit_report', { ...args, ...geo })
+  // Base pas encore mise à jour (SQL 21) : on envoie sans la position plutôt que de bloquer.
+  if (error?.code === 'PGRST202' && 'p_lat' in geo) ({ data, error } = await supabase.rpc('submit_report', args))
   if (error) throw error
   // Danger immédiat : la direction est prévenue tout de suite sur son téléphone.
   if (isUrgentCategory(r.category)) void supabase.functions.invoke('danger-alert', { body: { report_id: r.id } }).catch(() => {})
@@ -100,7 +108,7 @@ export async function flushQueue() {
     for (const r of cache.filter((x) => x.status === 'en_attente')) {
       try {
         const reportCount = await sendReport(r)
-        save(cache.map((x) => (x.id === r.id ? { ...x, status: 'envoye', ticketStatus: x.ticketStatus ?? 'nouveau', reportCount, photo: undefined, error: undefined } : x)))
+        save(cache.map((x) => (x.id === r.id ? { ...x, status: 'envoye', ticketStatus: x.ticketStatus ?? 'nouveau', reportCount, photo: undefined, lat: undefined, lng: undefined, accuracy: undefined, error: undefined } : x)))
       } catch (e) {
         // On garde le signalement en attente ; nouvel essai au prochain retour réseau ou à l'ouverture.
         save(cache.map((x) => (x.id === r.id ? { ...x, error: e instanceof Error ? e.message : String(e) } : x)))

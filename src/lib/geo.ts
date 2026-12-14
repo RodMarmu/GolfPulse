@@ -48,3 +48,24 @@ export function fmtKm(km: number | null) {
   if (km < 1) return `à ${Math.max(50, Math.round(km * 20) * 50)} m`
   return `à ${km < 10 ? km.toFixed(1).replace('.', ',') : Math.round(km)} km`
 }
+
+export type Fix = Coords & { accuracy: number }
+
+/** Position précise du joueur sur le parcours (jointe au signalement). Le GPS marche aussi sans réseau. */
+export function getPreciseFix(timeout = 12_000): Promise<Fix> {
+  return new Promise((resolve, reject) => {
+    if (!geoSupported()) return reject(new Error('Géolocalisation indisponible sur cet appareil'))
+    navigator.geolocation.getCurrentPosition(
+      (p) => resolve({ lat: p.coords.latitude, lng: p.coords.longitude, accuracy: Math.round(p.coords.accuracy) }),
+      (e) => reject(new Error(e.code === e.PERMISSION_DENIED ? 'refus' : 'Position introuvable')),
+      { enableHighAccuracy: true, maximumAge: 20_000, timeout },
+    )
+  })
+}
+
+/** Une position trop imprécise (> 150 m, souvent le Wi-Fi du club-house) n'aide pas la direction. */
+export const USEFUL_ACCURACY_M = 150
+
+export function mapUrl(lat: number, lng: number) {
+  return `https://www.google.com/maps/search/?api=1&query=${lat.toFixed(6)},${lng.toFixed(6)}`
+}
